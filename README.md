@@ -1,6 +1,6 @@
 # Planroom
 
-**A client workspace for financial planning, built as a full-stack portfolio demo.** Open an isolated sample workspace, complete a planning questionnaire, and see how recurring savings change the timeline for a goal. The dashboard, sessions, and saved inputs run against a real API and database.
+**A client workspace for financial planning, built as a full-stack portfolio demo.** Open the shared sample workspace, complete a planning questionnaire, and see how recurring savings change the timeline for a goal. The dashboard, sessions, and saved inputs run against a real API and database.
 
 [![Compose checks](https://github.com/mrzroot/planroom/actions/workflows/ci.yml/badge.svg)](https://github.com/mrzroot/planroom/actions/workflows/ci.yml)
 

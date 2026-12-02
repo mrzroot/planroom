@@ -10,6 +10,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 origin = os.getenv("APP_ORIGIN", "http://localhost:8088")
 client = build_opener(HTTPCookieProcessor(CookieJar()))
 other = build_opener(HTTPCookieProcessor(CookieJar()))
+visitor = build_opener(HTTPCookieProcessor(CookieJar()))
 
 
 def request(path, status, *, method="GET", data=None, browser=client, source=origin):
@@ -55,6 +56,11 @@ assert api("questionnaire", 200, method="PUT", data=questionnaire) == questionna
 assert api("auth/demo", 201, method="POST", browser=other)["plan"]["title"] == "Emergency fund"
 assert api("workspace", 200, browser=other)["plan"] != plan
 assert api("workspace", 200)["questionnaire"] == questionnaire
+# every demo sign-in reuses one account (and restores its sample data) instead of creating a new one
+api("auth/demo", 201, method="POST", browser=visitor)
+assert api("plan", 200, method="PUT", data=plan, browser=visitor) == plan
+api("auth/demo", 201, method="POST", browser=other)
+assert api("workspace", 200, browser=visitor)["plan"]["title"] == "Emergency fund"
 api("auth/logout", 204, method="POST")
 api("workspace", 401)
 api("auth/login", 401, method="POST", data={**credentials, "password": "incorrect-password"})

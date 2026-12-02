@@ -19,6 +19,8 @@ ORIGIN = os.environ["APP_ORIGIN"]
 SECURE_COOKIE = ORIGIN.startswith("https://")
 TOKEN_NAME = "planroom_session"
 SESSION_AGE = timedelta(hours=8)
+# EmailStr rejects the reserved .invalid domain, so nobody can register or sign in as the demo
+DEMO_EMAIL = "demo@planroom.invalid"
 passwords = PasswordHash.recommended()
 dummy_hash = passwords.hash(secrets.token_urlsafe())
 app = FastAPI(
@@ -154,15 +156,19 @@ def login(data: Credentials, db: Db, response: Response, token: Token = None) ->
 
 @app.post("/api/auth/demo", status_code=201)
 def demo(db: Db, response: Response, token: Token = None) -> Workspace:
-    account = Account(
-        email=f"demo-{secrets.token_hex(12)}@example.org",
-        name="Alex Morgan",
-        password_hash=dummy_hash,
-        plan={"title": "Emergency fund", "target": 15000, "saved": 8250, "monthly": 750},
-        questionnaire={"horizon": 2, "reaction": 2, "experience": 1},
-    )
-    db.add(account)
-    db.flush()
+    # One shared demo account, created on first use. Its sample data is restored on every
+    # demo sign-in so one visitor's edits are not shown to the next.
+    account = db.scalar(select(Account).where(Account.email == DEMO_EMAIL))
+    if account is None:
+        account = Account(email=DEMO_EMAIL, name="Alex Morgan", password_hash=dummy_hash)
+        db.add(account)
+        try:
+            db.flush()
+        except IntegrityError:  # a concurrent request created it first
+            db.rollback()
+            account = db.scalar(select(Account).where(Account.email == DEMO_EMAIL))
+    account.plan = {"title": "Emergency fund", "target": 15000, "saved": 8250, "monthly": 750}
+    account.questionnaire = {"horizon": 2, "reaction": 2, "experience": 1}
     return start_session(db, account, response, token)
 
 
