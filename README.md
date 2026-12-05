@@ -1,3 +1,5 @@
+<p align="center"><a href="https://mrzroot.github.io/planroom/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="Planroom (پلن‌روم): Full-stack portfolio demo" width="100%"></picture></a></p>
+
 # Planroom
 
 **A client workspace for financial planning, built as a full-stack portfolio demo.** Open the shared sample workspace, complete a planning questionnaire, and see how recurring savings change the timeline for a goal. The dashboard, sessions, and saved inputs run against a real API and database.
