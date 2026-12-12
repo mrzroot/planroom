@@ -210,15 +210,25 @@ function App() {
   const [workspace, setWorkspace] = useState(undefined);
   const [error, setError] = useState("");
 
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     api("workspace").then(setWorkspace).catch((failure) => {
       if (failure.status === 401) setWorkspace(null);
-      else setError("The workspace is unavailable. Reload the page to try again.");
+      else setError("Check your connection and try again.");
     });
-  }, []);
+  }, [attempt]);
 
-  if (error) return <main className="loading" role="alert">{error}</main>;
-  if (workspace === undefined) return <main className="loading" role="status">Loading workspace…</main>;
+  if (error) return <main className="loading">
+    <Brand />
+    <h1>Workspace unavailable</h1>
+    <p role="alert">{error}</p>
+    <button className="primary" onClick={() => {
+      setError("");
+      setAttempt((value) => value + 1);
+    }}>Try again</button>
+  </main>;
+  if (workspace === undefined) return <main className="loading"><div role="status">Loading workspace…</div></main>;
   if (workspace === null) return <Auth onSignIn={setWorkspace} />;
   return <Dashboard workspace={workspace} onChange={setWorkspace} onSignOut={() => setWorkspace(null)} />;
 }
